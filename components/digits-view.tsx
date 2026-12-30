@@ -496,22 +496,58 @@ export function DigitsView({
            controls (trade type chips + trade controls) right — so both paths
            look identical. The `lg:` guard plays the same first-paint role as
            in the no-code grid (useIsMobile initialises to false). */
-        <div className="flex w-full max-w-5xl mx-auto flex-col px-4 py-4 pb-24">
+        <div className="flex w-full max-w-[1240px] mx-auto flex-col gap-3 px-4 py-3 pb-24">
           {isLoading ? (
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_440px]">
-              <Skeleton className="h-[420px] w-full rounded-xl" />
-              <Skeleton className="h-[420px] w-full rounded-xl" />
-            </div>
+            <>
+              <Skeleton className="h-[390px] w-full rounded-xl" />
+              <Skeleton className="h-[280px] w-full rounded-xl" />
+            </>
           ) : (
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_440px]">
-              <Card data-testid="market-column">
-                <CardContent className="flex flex-col gap-4 pt-4">
-                  <SymbolSelector
-                    symbols={symbols}
-                    activeSymbol={activeSymbol}
-                    onSymbolChange={selectSymbol}
-                  />
-                  <div className="flex flex-1 items-center justify-center min-h-32">
+            <>
+              <Card data-testid="market-column" className="h-[390px] rounded-xl border-slate-200 shadow-sm">
+                <CardContent className="relative flex h-full flex-col px-5 py-4">
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">
+                        <Localize i18n_default_text="Current tick · Volatility 100" />
+                      </p>
+                      <p className="mt-1 text-[11px] text-slate-400">
+                        <Localize i18n_default_text="Streaming live ticks" />
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-right">
+                        <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                          <Localize i18n_default_text="Ticks" />
+                        </p>
+                        <p className="text-sm font-bold text-slate-800">1000</p>
+                      </div>
+                      <div className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-right">
+                        <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                          <Localize i18n_default_text="Last digit" />
+                        </p>
+                        <p className="text-sm font-bold text-slate-800">{lastDigit ?? '-'}</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="absolute left-5 top-[72px]">
+                    <SymbolSelector
+                      symbols={symbols}
+                      activeSymbol={activeSymbol}
+                      onSymbolChange={selectSymbol}
+                    />
+                  </div>
+                  <div className="absolute left-5 top-[118px] flex gap-2">
+                    <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-[11px] font-semibold text-slate-700">
+                      <span className="block text-[9px] uppercase text-slate-400">Current tick</span>
+                      {currentTick?.quote ?? '—'}
+                    </div>
+                    <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-[11px] font-semibold text-slate-700">
+                      <span className="block text-[9px] uppercase text-slate-400">Session P/L</span>
+                      -$0.76
+                    </div>
+                  </div>
+                  <div className="flex flex-1 items-center justify-center pt-16">
                     <CurrentTickDisplay
                       tick={currentTick}
                       lastDigit={lastDigit}
@@ -519,49 +555,55 @@ export function DigitsView({
                       pipSize={pipSize}
                     />
                   </div>
-                  {/* Digit stats — hidden for Even/Odd */}
                   {tradeType !== 'even-odd' && (
-                    <DigitStatsBar
-                      digitStats={digitStats}
-                      selectedDigit={selectedDigit}
-                      onDigitSelect={setSelectedDigit}
-                    />
+                    <div className="h-[230px]">
+                      <DigitStatsBar
+                        digitStats={digitStats}
+                        selectedDigit={selectedDigit}
+                        onDigitSelect={setSelectedDigit}
+                      />
+                    </div>
                   )}
                 </CardContent>
               </Card>
-              <Card data-testid="controls-column">
-                <CardContent className="flex flex-col gap-4 pt-4">
-                  {/* Rendered inside the controls card, so the edge fade is
-                      drawn in the card colour rather than the page background. */}
-                  <TradeTypeChips
-                    backdrop="card"
-                    value={tradeType}
-                    options={digitTradeTypeOptions}
-                    onValueChange={setTradeType}
-                  />
-                  <TradeControls
-                    tradeType={tradeType}
-                    contractMode={contractMode}
-                    onContractModeChange={setContractMode}
-                    selectedDigit={selectedDigit}
-                    isConnected={isConnected}
-                    stake={stake}
-                    onStakeChange={setStake}
-                    duration={duration}
-                    onDurationChange={setDuration}
-                    durationLimits={durationLimits}
-                    proposal={proposal}
-                    isProposalLoading={isProposalLoading}
-                    onBuy={handleBuy}
-                    isBuying={isBuying}
-                    buyResult={buyResult}
-                    buyError={buyError}
-                    onClearBuyResult={clearBuyResult}
-                    isAuthenticated={authState === 'authenticated'}
-                  />
+              <Card data-testid="controls-column" className="rounded-xl border-slate-200 shadow-sm">
+                <CardContent className="p-4">
+                  <div className="mb-3 flex items-center justify-between">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">
+                      <Localize i18n_default_text="Trade console" />
+                    </p>
+                    <TradeTypeChips
+                      backdrop="card"
+                      value={tradeType}
+                      options={digitTradeTypeOptions}
+                      onValueChange={setTradeType}
+                    />
+                  </div>
+                  <div className="grid grid-cols-[1fr_1fr] gap-4">
+                    <TradeControls
+                      tradeType={tradeType}
+                      contractMode={contractMode}
+                      onContractModeChange={setContractMode}
+                      selectedDigit={selectedDigit}
+                      isConnected={isConnected}
+                      stake={stake}
+                      onStakeChange={setStake}
+                      duration={duration}
+                      onDurationChange={setDuration}
+                      durationLimits={durationLimits}
+                      proposal={proposal}
+                      isProposalLoading={isProposalLoading}
+                      onBuy={handleBuy}
+                      isBuying={isBuying}
+                      buyResult={buyResult}
+                      buyError={buyError}
+                      onClearBuyResult={clearBuyResult}
+                      isAuthenticated={authState === 'authenticated'}
+                    />
+                  </div>
                 </CardContent>
               </Card>
-            </div>
+            </>
           )}
         </div>
       )}

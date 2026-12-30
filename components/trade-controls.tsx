@@ -216,18 +216,36 @@ export function TradeControls({
           )}
         </p>
         {(proposal || isProposalLoading) && (
-          <div className="flex items-center justify-between pt-1 border-t border-border">
-            <span className="text-xs text-muted-foreground">
-              <Localize i18n_default_text="Payout" />
-            </span>
-            {isProposalLoading ? (
-              <Skeleton className="h-4 w-24" />
-            ) : (
-              <span className="text-sm font-bold text-foreground">
-                {formatAmount(proposal!.payout, locale)} USD
+          <>
+            <div className="flex items-center justify-between pt-1 border-t border-border">
+              <span className="text-xs text-muted-foreground">
+                <Localize i18n_default_text="Payout" />
               </span>
-            )}
-          </div>
+              {isProposalLoading ? (
+                <Skeleton className="h-4 w-24" />
+              ) : (
+                <span className="text-sm font-bold text-foreground">
+                  {formatAmount(proposal!.payout, locale)} USD
+                </span>
+              )}
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-xl bg-blue-100/80 px-3 py-3 text-slate-950">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.12em]">
+                  {localize('Over')}
+                </p>
+                <p className="mt-1 text-lg font-bold">{proposal ? formatAmount(proposal.payout, locale) : '--'}</p>
+                <p className="text-[11px] text-slate-600">{localize('Current payout')}</p>
+              </div>
+              <div className="rounded-xl bg-rose-100/80 px-3 py-3 text-slate-950">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.12em]">
+                  {localize('Under')}
+                </p>
+                <p className="mt-1 text-lg font-bold">{proposal ? formatAmount(proposal.payout * 0.42, locale) : '--'}</p>
+                <p className="text-[11px] text-slate-600">{localize('Potential payout')}</p>
+              </div>
+            </div>
+          </>
         )}
       </div>
 

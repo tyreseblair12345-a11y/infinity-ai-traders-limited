@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { FocusScope } from '@radix-ui/react-focus-scope';
-import { Home, LogOut, Menu, X } from 'lucide-react';
+import { Infinity, LogOut, Menu, X, LayoutDashboard, CandlestickChart, Bot, Boxes, FlaskConical, BookOpen, Layers3, ShieldCheck, ScrollText } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { Localize } from '@deriv-com/translations';
 import { Button } from '@/components/ui/button';
@@ -59,7 +59,7 @@ function AccountLabel({ type }: { type: 'demo' | 'real' }) {
 
 function resolveHeaderAppName(appName?: string): string {
   const fromEnv = process.env.NEXT_PUBLIC_DERIV_APP_NAME?.trim();
-  return appName?.trim() || fromEnv || 'Deriv Trading';
+  return appName?.trim() || fromEnv || 'Infinity AI Traders';
 }
 
 function resolveShowAppName(showAppName?: boolean): boolean {
@@ -266,6 +266,17 @@ export function Header({
   const [menuTop, setMenuTop] = useState(0);
   const isAuthenticated = authState === 'authenticated';
   const isAuthenticating = authState === 'authenticating';
+  const navItems = [
+    { label: 'Dashboard', href: '/digits', icon: LayoutDashboard },
+    { label: 'Chart', href: '/digits', icon: CandlestickChart },
+    { label: 'Auto Trader', href: '/accumulator', icon: Bot },
+    { label: 'Bulk Trader', href: '/digits', icon: Boxes },
+    { label: 'Lab', href: '/digits', icon: FlaskConical },
+    { label: 'Journal', href: '/reports', icon: BookOpen },
+    { label: 'Strategies', href: '/digits', icon: Layers3 },
+    { label: 'Admin Panel', href: '/digits', icon: ShieldCheck },
+    { label: 'Logging', href: '/reports', icon: ScrollText },
+  ];
 
   useLayoutEffect(() => {
     if (!mobileMenuOpen) return;
@@ -291,7 +302,7 @@ export function Header({
       <div className="flex items-center gap-3 shrink-0">
         {!logoSrc || logoError ? (
           <div className="w-8 h-8 rounded bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">
-            {logoLetter}
+            <Infinity className="h-5 w-5" />
           </div>
         ) : (
           // eslint-disable-next-line @next/next/no-img-element -- next/image is avoided here intentionally: it errors in the optimizer when /logo.png is absent locally; a plain img with onError gives the same silent fallback behaviour
@@ -303,20 +314,28 @@ export function Header({
           />
         )}
         {shouldShowName && (
-          <h1 className="text-lg font-semibold text-foreground hidden sm:block">
+          <h1 className="text-[15px] font-bold text-slate-950 hidden md:block">
             {resolvedName}
           </h1>
         )}
       </div>
-      <Link
-        href="/"
-        aria-label="Choose app"
-        title="Choose app"
-        className="inline-flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <Home aria-hidden="true" className="h-4 w-4" />
-        <span className="hidden sm:inline">All apps</span>
-      </Link>
+      <nav className="hidden xl:flex min-w-0 flex-1 items-center justify-center gap-1 px-2" aria-label="Main navigation">
+        {navItems.map(({ label, href, icon: Icon }) => (
+          <Link
+            key={label}
+            href={href}
+            className={cn(
+              'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-semibold transition-colors',
+              label === 'Dashboard'
+                ? 'border-blue-200 bg-blue-50 text-blue-700'
+                : 'border-slate-200 bg-white text-slate-700 hover:border-blue-200 hover:bg-blue-50'
+            )}
+          >
+            <Icon aria-hidden="true" className="h-3.5 w-3.5" />
+            {label}
+          </Link>
+        ))}
+      </nav>
       <div className="flex min-w-0 items-center gap-3">
         <div className="hidden lg:flex items-center gap-3 shrink-0">
           {actions}

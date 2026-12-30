@@ -23,32 +23,41 @@ export function DigitStatsBar({
   const minPct = Math.min(...digitStats.percentages);
 
   return (
-    <div className="h-full flex flex-col min-h-0">
-      <span className="text-xs sm:text-sm text-muted-foreground mb-2 sm:mb-3">
-        <Localize i18n_default_text="Last digit prediction" />
-      </span>
-      <div className="flex-1 flex items-center min-h-0">
-        <div className="grid grid-cols-5 gap-1.5 sm:gap-3 place-items-center w-full">
+    <div className="h-full flex flex-col min-h-0 px-1">
+      <div className="flex-1 flex items-center min-h-0 py-1 sm:py-2">
+        <div className="grid grid-cols-5 gap-x-2 gap-y-3 sm:gap-x-5 sm:gap-y-4 place-items-center w-full">
         {digitStats.percentages.map((pct, digit) => {
           const isSelected = digit === selectedDigit;
           const isHighest = digitStats.totalTicks > 0 && pct === maxPct;
           const isLowest = digitStats.totalTicks > 0 && pct === minPct;
+          const ringColor = isLowest
+            ? '#ef5a67'
+            : isHighest
+              ? '#fb7185'
+              : isSelected
+                ? '#7a86ff'
+                : '#35c9a2';
 
           return (
-            <div key={digit} className="flex flex-col items-center gap-1 sm:gap-1.5">
+            <div key={digit} className="flex flex-col items-center gap-1.5">
               <Button
                 variant={isSelected ? 'default' : 'outline'}
                 onClick={() => onDigitSelect(digit)}
                 className={cn(
-                  'w-11 h-11 sm:w-14 sm:h-14 text-base sm:text-xl font-semibold rounded-lg p-0',
-                  !isSelected && 'bg-muted/50 border-muted-foreground/20'
+                  'relative h-[78px] w-[78px] sm:h-[92px] sm:w-[92px] rounded-full text-xl sm:text-3xl font-bold p-0 shadow-[0_8px_20px_rgba(15,23,42,0.08)]',
+                  !isSelected && 'border border-slate-200 bg-white text-slate-950'
                 )}
+                style={{
+                  background:
+                    `radial-gradient(circle at center, white 68%, transparent 69%), ` +
+                    `conic-gradient(${ringColor} 0 ${Math.max(pct, 8)}%, #e6edf3 ${Math.max(pct, 8)}% 100%)`,
+                }}
               >
                 {digit}
               </Button>
               <span
                 className={cn(
-                  'text-xs font-mono',
+                  'text-[11px] font-mono',
                   isHighest && 'text-green-500 font-semibold',
                   isLowest && 'text-red-500 font-semibold',
                   !isHighest && !isLowest && 'text-muted-foreground'
