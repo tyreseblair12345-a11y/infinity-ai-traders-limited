@@ -1,9 +1,10 @@
 'use client';
 
 import { useLayoutEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { FocusScope } from '@radix-ui/react-focus-scope';
-import { LogOut, Menu, X } from 'lucide-react';
+import { Home, LogOut, Menu, X } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { Localize } from '@deriv-com/translations';
 import { Button } from '@/components/ui/button';
@@ -307,6 +308,15 @@ export function Header({
           </h1>
         )}
       </div>
+      <Link
+        href="/"
+        aria-label="Choose app"
+        title="Choose app"
+        className="inline-flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <Home aria-hidden="true" className="h-4 w-4" />
+        <span className="hidden sm:inline">All apps</span>
+      </Link>
       <div className="flex min-w-0 items-center gap-3">
         <div className="hidden lg:flex items-center gap-3 shrink-0">
           {actions}

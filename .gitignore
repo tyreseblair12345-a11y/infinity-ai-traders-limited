@@ -1,0 +1,8 @@
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+public/assets/
+public/chart/
+public/*.smartcharts.*
+public/smartcharts.*
