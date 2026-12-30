@@ -7,13 +7,14 @@ import { LogoSrcProvider } from '@/components/custom/logo-src-provider';
 import { TemplateI18nProvider } from '../lib/i18n/provider';
 import '@/app/globals.css';
 import './globals.css';
+import '@deriv-com/smartcharts-champion/dist/smartcharts.css';
 import './custom.css';
 
 export function generateMetadata(): Metadata {
   const faviconUri = buildFaviconUri();
   return {
-    title: process.env.NEXT_PUBLIC_DERIV_APP_NAME?.trim() || 'Deriv Digits Trading App',
-    description: 'A white-label trading application powered by Deriv',
+    title: process.env.NEXT_PUBLIC_DERIV_APP_NAME?.trim() || 'Infinity AI Trading App',
+    description: 'Digits and accumulator trading tools powered by Deriv',
     ...(faviconUri ? { icons: { icon: faviconUri } } : {}),
   };
 }

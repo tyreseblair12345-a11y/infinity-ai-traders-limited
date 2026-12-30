@@ -1,6 +1,11 @@
-# Digits Trading App
+# Infinity AI Trading App
 
-A self-hosted digit trading app built on the Deriv WebSocket API. Supports Matches/Differs, Over/Under, and Even/Odd contract types with real-time tick streaming and digit frequency statistics.
+A self-hosted trading app built on the Deriv WebSocket API. The home screen brings together two trading tools:
+
+- **Digits Trading** — Matches/Differs, Over/Under, and Even/Odd contracts with real-time tick streaming and digit frequency statistics.
+- **Accumulator Trading** — accumulator contracts with live charts, configurable growth rates, and take-profit controls.
+
+Select either app from the home screen. Both use the same login, account, and settings experience.
 
 ## Prerequisites
 
