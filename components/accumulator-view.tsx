@@ -7,6 +7,7 @@ import { Ban } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Footer, FooterBar } from '@/components/custom/footer';
 import { Header } from '@/components/custom/header';
+import { ChartModeSwitch } from '@/components/custom/chart-mode-switch';
 import { LoginPromptDialog } from '@/components/custom/login-prompt-dialog';
 import { PinnedBuyBar } from '@/components/custom/pinned-buy-bar';
 import { SymbolSelector } from '@/components/custom/symbol-selector';
@@ -345,7 +346,7 @@ export function AccumulatorView({
           )}
         </div>
       ) : (
-        <div className="relative max-lg:h-[50dvh] lg:h-[min(33.6rem,66vh)] lg:min-h-[384px]">
+        <div className="relative max-lg:h-[50dvh] lg:h-[min(72dvh,900px)] lg:min-h-[480px]">
           <div className={`h-full ${editMode ? 'pointer-events-none select-none' : ''}`}>
             {chartData ? (
               <AccumulatorChart
@@ -470,6 +471,8 @@ export function AccumulatorView({
         headerEl
       )}
 
+      {!editMode && <ChartModeSwitch activeMode="accumulator" />}
+
       {appConfig ? (
         isMobile ? (
           /* No-code mobile layout: a single, reorderable column of blocks. The
@@ -495,11 +498,11 @@ export function AccumulatorView({
           /* No-code desktop, chart ON: 2-column (chart left, controls card
              right). The card grows to its content height (no fixed height /
              inner scrollbar) — desktop has the vertical space. */
-          <div className="flex w-full max-w-7xl mx-auto flex-col px-4 py-4 gap-3">
-            <div className="grid grid-cols-[1fr_400px] gap-4 items-start">
+          <div className="flex w-full mx-auto flex-col px-4 pb-4 gap-4">
+            <div className="flex flex-col gap-4">
               <div>{chartBlock}</div>
               {isLoading ? (
-                <Skeleton className="h-[min(33.6rem,66vh)] min-h-[384px] w-full rounded-xl" />
+                <Skeleton className="h-48 w-full rounded-xl" />
               ) : (
                 <Card>
                   <CardContent className="pt-4">{renderConfigurable(false)}</CardContent>
@@ -510,19 +513,17 @@ export function AccumulatorView({
         )
       ) : (
         /* Standard layout (unchanged): 2-column chart + controls card. */
-        <div className="flex w-full max-w-7xl mx-auto flex-col px-3 py-2 sm:px-4 sm:py-4 gap-2 sm:gap-3 max-lg:flex-1 max-lg:min-h-0 max-lg:overflow-hidden lg:flex-none lg:overflow-visible">
-          <div className="max-lg:flex max-lg:flex-col max-lg:flex-1 max-lg:min-h-0 lg:grid lg:grid-cols-[1fr_400px] lg:gap-4">
-            {/* Column 1: Chart */}
+        <div className="flex w-full mx-auto flex-col px-4 py-2 sm:px-6 sm:py-4 gap-3 max-lg:flex-1 max-lg:min-h-0 max-lg:overflow-hidden lg:flex-none lg:overflow-visible">
+          <div className="flex flex-col gap-4">
             <div className="max-lg:shrink-0 flex flex-col gap-2 max-lg:pb-2 pt-2 lg:py-0">
               {chartBlock}
             </div>
 
-            {/* Column 2: Trade controls in a Card */}
             <div className="max-lg:flex-1 max-lg:min-h-0 max-lg:overflow-y-auto max-lg:overscroll-contain max-lg:border-t max-lg:border-border max-lg:pt-3 max-lg:pb-24 lg:pt-0 flex flex-col gap-3">
               {isLoading ? (
-                <Skeleton className="lg:h-[min(33.6rem,66vh)] lg:min-h-[384px] max-lg:h-48 w-full rounded-xl" />
+                <Skeleton className="h-48 w-full rounded-xl" />
               ) : (
-                <Card className="lg:h-[min(33.6rem,66vh)] lg:min-h-[384px] lg:overflow-y-auto">
+                <Card>
                   <CardContent className="pt-4">
                     <AccumulatorTradeControls
                       growthRate={growthRate}

@@ -1,11 +1,12 @@
 # Infinity AI Trading App
 
-A self-hosted trading app built on the Deriv WebSocket API. The home screen brings together two trading tools:
+A self-hosted trading app built on the Deriv WebSocket API. The dashboard opens the Digits pad, while Charts provides Rise/Fall trading. The app also includes:
 
 - **Digits Trading** — Matches/Differs, Over/Under, and Even/Odd contracts with real-time tick streaming and digit frequency statistics.
+- **Rise/Fall Trading** — CALL/Rise and PUT/Fall contracts with an interactive SmartCharts chart, real-time prices, and position management.
 - **Accumulator Trading** — accumulator contracts with live charts, configurable growth rates, and take-profit controls.
 
-Select either app from the home screen. Both use the same login, account, and settings experience.
+All trading modes share the same login, account, and settings experience.
 
 ## Prerequisites
 
