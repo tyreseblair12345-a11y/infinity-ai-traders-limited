@@ -268,7 +268,7 @@ export function Header({
   const isAuthenticating = authState === 'authenticating';
   const navItems = [
     { label: 'Dashboard', href: '/digits', icon: LayoutDashboard },
-    { label: 'Chart', href: '/digits', icon: CandlestickChart },
+    { label: 'Charts', href: '/charts', icon: CandlestickChart },
     { label: 'Auto Trader', href: '/accumulator', icon: Bot },
     { label: 'Bulk Trader', href: '/digits', icon: Boxes },
     { label: 'Lab', href: '/digits', icon: FlaskConical },
@@ -439,6 +439,25 @@ export function Header({
             <DialogPrimitive.Description className="text-sm text-muted-foreground">
               <Localize i18n_default_text="A space that feels like you." />
             </DialogPrimitive.Description>
+          </div>
+          <div className="space-y-3">
+            <p className="text-sm font-semibold text-foreground">Trading modes</p>
+            <nav className="grid gap-2" aria-label="Trading modes">
+              {[
+                { label: 'Dashboard (Digits)', href: '/digits' },
+                { label: 'Accumulator', href: '/accumulator' },
+                { label: 'Charts (Rise/Fall)', href: '/charts' },
+              ].map(({ label, href }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-lg border border-border px-3 py-2.5 text-sm font-medium hover:bg-muted/50"
+                >
+                  {label}
+                </Link>
+              ))}
+            </nav>
           </div>
           <AppearancePicker />
           <div className="space-y-3">

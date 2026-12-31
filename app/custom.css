@@ -1,4 +1,4 @@
-/* Custom CSS for the Accumulators template */
+/* Custom CSS for the trading app */
 
 /* SmartCharts asks for IBM Plex Sans by its literal name. next/font registers fonts under
    their variable names (ibmPlexSans would not match), so the vendored file is declared here
@@ -18,9 +18,10 @@
    Our app uses the browser default (1rem = 1em = 16px), so every em-based
    dimension renders 60% larger than intended.
 
-   Setting font-size: 62.5% on the SmartChart root element re-anchors ALL
+   Setting font-size: 62.5% on each SmartChart root element re-anchors ALL
    `em` units back to 10px in a single rule.                                */
-#accumulator-chart {
+#accumulator-chart,
+#rise-fall-chart {
   font-size: 62.5%; /* 62.5% × 16px = 10px → matches Deriv's platform baseline */
 }
 

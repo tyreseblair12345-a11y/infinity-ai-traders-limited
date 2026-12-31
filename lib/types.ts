@@ -17,6 +17,9 @@ export type { OpenPosition } from '@/hooks/use-open-positions';
 export type { ClosedPosition } from '@/hooks/use-closed-positions';
 export type { PositionFilter } from '@/components/custom/positions-table';
 
+export type Direction = 'CALL' | 'PUT';
+export type { DurationSelectUnit, DurationOption } from '@/lib/duration-utils';
+
 // Digit-specific types
 
 export type ContractMode =

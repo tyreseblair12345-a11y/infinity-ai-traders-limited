@@ -14,7 +14,7 @@ export function generateMetadata(): Metadata {
   const faviconUri = buildFaviconUri();
   return {
     title: process.env.NEXT_PUBLIC_DERIV_APP_NAME?.trim() || 'Infinity AI Trading App',
-    description: 'Digits and accumulator trading tools powered by Deriv',
+    description: 'Digits, Rise/Fall, and accumulator trading tools powered by Deriv',
     ...(faviconUri ? { icons: { icon: faviconUri } } : {}),
   };
 }
