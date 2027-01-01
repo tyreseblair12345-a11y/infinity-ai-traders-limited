@@ -5,14 +5,12 @@ import Link from 'next/link';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { FocusScope } from '@radix-ui/react-focus-scope';
 import { Infinity, LogOut, Menu, X, LayoutDashboard, CandlestickChart, Bot, Boxes, FlaskConical, BookOpen, Layers3, ShieldCheck, ScrollText } from 'lucide-react';
-import { useTheme } from 'next-themes';
 import { Localize } from '@deriv-com/translations';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 import { formatBalance } from '@/lib/locale-format';
 import { useAppTranslations } from '@/components/custom/i18n-provider';
-import { LanguageSwitcher } from '@/components/custom/language-switcher';
 import type { AuthState, DerivAccount } from '@deriv/core';
 
 interface HeaderProps {
@@ -36,8 +34,10 @@ interface HeaderProps {
    * NEXT_PUBLIC_DERIV_SHOW_APP_NAME env var (true when unset).
    */
   showAppName?: boolean;
-  /** Optional controls rendered to the left of the login/logout button (e.g. a theme toggle). */
-  actions?: React.ReactNode;
+  /** Route to the dedicated login screen; null preserves inert editor auth actions. */
+  authPageHref?: string | null;
+  /** Active navigation label for page-specific header highlighting. */
+  activeNavItem?: string;
 }
 
 function AccountLabel({ type }: { type: 'demo' | 'real' }) {
@@ -73,12 +73,14 @@ function AuthButtons({
   onLogin,
   onLogout,
   onSignUp,
+  authPageHref,
 }: {
   isAuthenticated: boolean;
   isAuthenticating: boolean;
   onLogin: () => Promise<void>;
   onLogout: () => void;
   onSignUp?: () => Promise<void>;
+  authPageHref?: string | null;
 }) {
   if (isAuthenticated) {
     return (
@@ -90,17 +92,29 @@ function AuthButtons({
 
   return (
     <div className="flex items-center gap-2">
-      <Button variant="outline" size="sm" onClick={onLogin} disabled={isAuthenticating}>
-        {isAuthenticating ? (
-          <Localize i18n_default_text="Logging in..." />
-        ) : (
-          <Localize i18n_default_text="Log in" />
-        )}
-      </Button>
-      {onSignUp && (
-        <Button size="sm" onClick={onSignUp} disabled={isAuthenticating}>
-          <Localize i18n_default_text="Sign up" />
+      {authPageHref ? (
+        <Button variant="outline" size="sm" asChild>
+          <Link href={authPageHref}>
+            <Localize i18n_default_text="Log in" />
+          </Link>
         </Button>
+      ) : (
+        <Button variant="outline" size="sm" onClick={onLogin} disabled={isAuthenticating}>
+          {isAuthenticating ? <Localize i18n_default_text="Logging in..." /> : <Localize i18n_default_text="Log in" />}
+        </Button>
+      )}
+      {onSignUp && (
+        authPageHref ? (
+          <Button size="sm" asChild>
+            <Link href={`${authPageHref}?intent=signup`}>
+              <Localize i18n_default_text="Sign up" />
+            </Link>
+          </Button>
+        ) : (
+          <Button size="sm" onClick={onSignUp} disabled={isAuthenticating}>
+            <Localize i18n_default_text="Sign up" />
+          </Button>
+        )
       )}
     </div>
   );
@@ -120,93 +134,20 @@ function preventDismissFromPopoverOrHeader(event: {
   }
 }
 
-const APPEARANCE_OPTIONS = ['light', 'dark', 'system'] as const;
-
-function AppearanceLabel({ value }: { value: (typeof APPEARANCE_OPTIONS)[number] }) {
-  if (value === 'light') return <Localize i18n_default_text="Light" />;
-  if (value === 'dark') return <Localize i18n_default_text="Dark" />;
-  return <Localize i18n_default_text="System" />;
-}
-
-function AppearancePicker() {
-  const { theme, setTheme } = useTheme();
-  const [open, setOpen] = useState(false);
-  const selected = theme === 'light' || theme === 'dark' ? theme : 'system';
-
-  const handleSelect = (value: (typeof APPEARANCE_OPTIONS)[number]) => {
-    setTheme(value);
-    setOpen(false);
-  };
-
-  return (
-    <div className="space-y-3">
-      <p className="text-sm font-semibold text-foreground">
-        <Localize i18n_default_text="Appearance" />
-      </p>
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          <Button
-            variant="outline"
-            size="sm"
-            className="relative w-full h-11 font-semibold justify-start text-left gap-1.5 px-3"
-          >
-            <span className="text-xs font-semibold tracking-wide">
-              <AppearanceLabel value={selected} />
-            </span>
-            <svg
-              className={cn(
-                'h-3.5 w-3.5 text-muted-foreground transition-transform absolute right-3',
-                open && 'rotate-180'
-              )}
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-              aria-hidden="true"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-            </svg>
-          </Button>
-        </PopoverTrigger>
-        {/* Above edit-mode FixedZones (z-[60]); shared PopoverContent is z-50. */}
-        <PopoverContent
-          align="end"
-          className="z-[100] w-[var(--radix-popover-trigger-width)] min-w-0 p-1"
-        >
-          <ul className="space-y-0.5">
-            {APPEARANCE_OPTIONS.map((option) => (
-              <li key={option}>
-                <button
-                  type="button"
-                  onClick={() => handleSelect(option)}
-                  className={cn(
-                    'flex w-full items-center rounded-md px-3 py-2 text-sm transition-colors',
-                    option === selected ? 'bg-muted font-medium' : 'hover:bg-muted/50'
-                  )}
-                >
-                  <AppearanceLabel value={option} />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </PopoverContent>
-      </Popover>
-    </div>
-  );
-}
-
 function MobileAuthButtons({
   isAuthenticated,
   isAuthenticating,
   onLogin,
   onLogout,
   onSignUp,
+  authPageHref,
 }: {
   isAuthenticated: boolean;
   isAuthenticating: boolean;
   onLogin: () => Promise<void>;
   onLogout: () => void;
   onSignUp?: () => Promise<void>;
+  authPageHref?: string | null;
 }) {
   const className = 'w-full h-11 font-semibold';
 
@@ -221,22 +162,34 @@ function MobileAuthButtons({
 
   return (
     <>
-      <Button
-        variant="outline"
-        className={cn(className, 'bg-transparent hover:bg-transparent')}
-        onClick={onLogin}
-        disabled={isAuthenticating}
-      >
-        {isAuthenticating ? (
-          <Localize i18n_default_text="Logging in..." />
-        ) : (
-          <Localize i18n_default_text="Log in" />
-        )}
-      </Button>
-      {onSignUp && (
-        <Button className={className} onClick={onSignUp} disabled={isAuthenticating}>
-          <Localize i18n_default_text="Sign up" />
+      {authPageHref ? (
+        <Button variant="outline" className={cn(className, 'bg-transparent hover:bg-transparent')} asChild>
+          <Link href={authPageHref}>
+            <Localize i18n_default_text="Log in" />
+          </Link>
         </Button>
+      ) : (
+        <Button
+          variant="outline"
+          className={cn(className, 'bg-transparent hover:bg-transparent')}
+          onClick={onLogin}
+          disabled={isAuthenticating}
+        >
+          {isAuthenticating ? <Localize i18n_default_text="Logging in..." /> : <Localize i18n_default_text="Log in" />}
+        </Button>
+      )}
+      {onSignUp && (
+        authPageHref ? (
+          <Button className={className} asChild>
+            <Link href={`${authPageHref}?intent=signup`}>
+              <Localize i18n_default_text="Sign up" />
+            </Link>
+          </Button>
+        ) : (
+          <Button className={className} onClick={onSignUp} disabled={isAuthenticating}>
+            <Localize i18n_default_text="Sign up" />
+          </Button>
+        )
       )}
     </>
   );
@@ -253,13 +206,13 @@ export function Header({
   logoSrc,
   appName,
   showAppName,
-  actions,
+  authPageHref = '/login',
+  activeNavItem,
 }: HeaderProps) {
   const { localize, locale } = useAppTranslations();
   const [logoError, setLogoError] = useState(false);
   const resolvedName = resolveHeaderAppName(appName);
   const shouldShowName = resolveShowAppName(showAppName);
-  const logoLetter = resolvedName.charAt(0).toUpperCase() || 'D';
   const [accountSwitcherOpen, setAccountSwitcherOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
@@ -269,11 +222,11 @@ export function Header({
   const navItems = [
     { label: 'Dashboard', href: '/digits', icon: LayoutDashboard },
     { label: 'Charts', href: '/charts', icon: CandlestickChart },
-    { label: 'Auto Trader', href: '/accumulator', icon: Bot },
-    { label: 'Bulk Trader', href: '/digits', icon: Boxes },
+    { label: 'Auto Trader', href: '/auto-trader', icon: Bot },
+    { label: 'Bulk Trader', href: '/bulk-trader', icon: Boxes },
     { label: 'Lab', href: '/digits', icon: FlaskConical },
     { label: 'Journal', href: '/reports', icon: BookOpen },
-    { label: 'Strategies', href: '/digits', icon: Layers3 },
+    { label: 'Strategies', href: '/strategies', icon: Layers3 },
     { label: 'Admin Panel', href: '/digits', icon: ShieldCheck },
     { label: 'Logging', href: '/reports', icon: ScrollText },
   ];
@@ -286,132 +239,132 @@ export function Header({
     };
     sync();
     window.addEventListener('resize', sync);
-    const mq = typeof window.matchMedia === 'function' ? window.matchMedia('(min-width: 1024px)') : null;
-    const closeIfLg = () => {
+    const mq = typeof window.matchMedia === 'function' ? window.matchMedia('(min-width: 1536px)') : null;
+    const closeIf2xl = () => {
       if (mq?.matches) setMobileMenuOpen(false);
     };
-    mq?.addEventListener('change', closeIfLg);
+    mq?.addEventListener('change', closeIf2xl);
     return () => {
       window.removeEventListener('resize', sync);
-      mq?.removeEventListener('change', closeIfLg);
+      mq?.removeEventListener('change', closeIf2xl);
     };
   }, [mobileMenuOpen]);
 
+  const accountPanel = !isAuthenticated ? (
+    <div className="hidden shrink-0 rounded-xl border border-sky-300 bg-sky-50 px-3 py-1.5 text-left sm:block">
+      <p className="text-[10px] font-medium text-sky-800">Demo account</p>
+      <p className="whitespace-nowrap text-sm font-bold text-slate-950">30,231.80 USD</p>
+    </div>
+  ) : activeAccount ? (
+    <Popover open={accountSwitcherOpen} onOpenChange={setAccountSwitcherOpen}>
+      <PopoverTrigger asChild>
+        <button className="flex shrink-0 items-center gap-2 rounded-xl border border-sky-300 bg-sky-50 px-3 py-1.5 text-left transition-colors hover:bg-sky-100">
+          <div className="min-w-0">
+            <AccountLabel type={activeAccount.account_type} />
+            <p className="whitespace-nowrap text-sm font-bold text-slate-950">
+              {formatBalance(activeAccount.balance, locale)} {activeAccount.currency}
+            </p>
+          </div>
+          <svg
+            className={cn('h-4 w-4 text-muted-foreground transition-transform', accountSwitcherOpen && 'rotate-180')}
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2}
+            aria-hidden="true"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="z-[100] w-64 p-2">
+        <div className="space-y-1">
+          {accounts.map((account) => (
+            <button
+              key={account.account_id}
+              onClick={() => {
+                onSwitchAccount(account.account_id);
+                setAccountSwitcherOpen(false);
+              }}
+              className={cn(
+                'w-full rounded-lg px-3 py-2.5 text-left transition-colors',
+                account.account_id === activeAccount.account_id ? 'bg-muted' : 'hover:bg-muted/50'
+              )}
+            >
+              <AccountLabel type={account.account_type} />
+              <p className="text-base font-bold text-foreground">
+                {formatBalance(account.balance, locale)} {account.currency}
+              </p>
+            </button>
+          ))}
+        </div>
+      </PopoverContent>
+    </Popover>
+  ) : null;
+
   const headerBar = (
-      <header ref={headerRef} className="sticky top-0 z-50 flex items-center justify-between px-4 py-3 border-b bg-background/80 backdrop-blur-sm">
-      <div className="flex items-center gap-3 shrink-0">
+    <header ref={headerRef} className="sticky top-0 z-50 flex min-h-[68px] items-center gap-3 border-b bg-background/90 px-4 py-2 backdrop-blur-sm">
+      <div className="flex shrink-0 items-center gap-3">
         {!logoSrc || logoError ? (
-          <div className="w-8 h-8 rounded bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">
-            <Infinity className="h-5 w-5" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 font-bold text-primary">
+            <Infinity className="h-6 w-6" />
           </div>
         ) : (
           // eslint-disable-next-line @next/next/no-img-element -- next/image is avoided here intentionally: it errors in the optimizer when /logo.png is absent locally; a plain img with onError gives the same silent fallback behaviour
           <img
             src={logoSrc}
             alt={localize('App Logo')}
-            className="h-8 w-auto object-contain"
+            className="h-10 w-auto object-contain"
             onError={() => setLogoError(true)}
           />
         )}
         {shouldShowName && (
-          <h1 className="text-[15px] font-bold text-slate-950 hidden md:block">
+          <h1 className="hidden whitespace-nowrap text-lg font-bold text-slate-950 md:block">
             {resolvedName}
           </h1>
         )}
       </div>
-      <nav className="hidden xl:flex min-w-0 flex-1 items-center justify-center gap-1 px-2" aria-label="Main navigation">
+      {accountPanel}
+      <nav className="hidden min-w-0 flex-1 items-center justify-center gap-1 px-1 2xl:flex" aria-label="Main navigation">
         {navItems.map(({ label, href, icon: Icon }) => (
           <Link
             key={label}
             href={href}
             className={cn(
-              'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-semibold transition-colors',
-              label === 'Dashboard'
-                ? 'border-blue-200 bg-blue-50 text-blue-700'
-                : 'border-slate-200 bg-white text-slate-700 hover:border-blue-200 hover:bg-blue-50'
+              'inline-flex h-10 shrink-0 items-center gap-2 rounded-xl border px-3 text-xs font-semibold transition-colors',
+              label === (activeNavItem ?? 'Dashboard')
+                ? 'border-sky-200 bg-sky-50 text-sky-800 shadow-sm'
+                : 'border-slate-200 bg-white text-slate-700 shadow-sm hover:border-sky-200 hover:bg-sky-50'
             )}
           >
-            <Icon aria-hidden="true" className="h-3.5 w-3.5" />
+            <Icon aria-hidden="true" className="h-4 w-4" />
             {label}
           </Link>
         ))}
       </nav>
-      <div className="flex min-w-0 items-center gap-3">
-        <div className="hidden lg:flex items-center gap-3 shrink-0">
-          {actions}
-          <LanguageSwitcher />
-        </div>
-        {isAuthenticated && activeAccount && (
-          <Popover open={accountSwitcherOpen} onOpenChange={setAccountSwitcherOpen}>
-            <PopoverTrigger asChild>
-              <button className="flex min-w-0 items-center gap-2 rounded-lg border border-border px-3 hover:bg-muted/50 transition-colors">
-                <div className="min-w-0 text-left">
-                  <AccountLabel type={activeAccount.account_type} />
-                  <p className="text-base font-bold text-foreground whitespace-nowrap truncate">
-                    {formatBalance(activeAccount.balance, locale)} {activeAccount.currency}
-                  </p>
-                </div>
-                <svg
-                  className={cn(
-                    'w-4 h-4 text-muted-foreground transition-transform',
-                    accountSwitcherOpen && 'rotate-180'
-                  )}
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-            </PopoverTrigger>
-            <PopoverContent align="end" className="z-[100] w-64 p-2">
-              <div className="space-y-1">
-                {accounts.map((account) => (
-                  <button
-                    key={account.account_id}
-                    onClick={() => {
-                      onSwitchAccount(account.account_id);
-                      setAccountSwitcherOpen(false);
-                    }}
-                    className={cn(
-                      'w-full text-left rounded-lg px-3 py-2.5 transition-colors',
-                      account.account_id === activeAccount.account_id
-                        ? 'bg-muted'
-                        : 'hover:bg-muted/50'
-                    )}
-                  >
-                    <AccountLabel type={account.account_type} />
-                    <p className="text-base font-bold text-foreground">
-                      {formatBalance(account.balance, locale)} {account.currency}
-                    </p>
-                  </button>
-                ))}
-              </div>
-            </PopoverContent>
-          </Popover>
-        )}
-        <div className="hidden lg:flex items-center gap-3 shrink-0">
+      <div className="ml-auto flex shrink-0 items-center gap-3">
+        <div className="hidden items-center gap-3 lg:flex">
           <AuthButtons
             isAuthenticated={isAuthenticated}
             isAuthenticating={isAuthenticating}
             onLogin={onLogin}
             onLogout={onLogout}
             onSignUp={onSignUp}
+            authPageHref={authPageHref}
           />
         </div>
         <DialogPrimitive.Trigger asChild>
           <Button
             variant="ghost"
             size="icon"
-            className="lg:hidden shrink-0"
-            aria-label={localize('Your preferences')}
+            className="2xl:hidden shrink-0"
+            aria-label={localize('Main menu')}
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </Button>
         </DialogPrimitive.Trigger>
       </div>
-      </header>
+    </header>
   );
 
   return (
@@ -425,7 +378,7 @@ export function Header({
       <FocusScope loop trapped={mobileMenuOpen}>
       <DialogPrimitive.Content
         aria-modal="true"
-        className="fixed inset-x-0 bottom-0 z-[100] flex flex-col bg-background lg:hidden outline-none"
+        className="fixed inset-x-0 bottom-0 z-[100] flex flex-col bg-background 2xl:hidden outline-none"
         style={{ top: menuTop }}
         onPointerDownOutside={preventDismissFromPopoverOrHeader}
         onInteractOutside={preventDismissFromPopoverOrHeader}
@@ -434,37 +387,26 @@ export function Header({
         <div className="flex-1 overflow-y-auto px-6 pt-4 space-y-6">
           <div className="space-y-2 text-left">
             <DialogPrimitive.Title className="text-lg font-semibold leading-none tracking-tight">
-              <Localize i18n_default_text="Your preferences" />
+              <Localize i18n_default_text="Main menu" />
             </DialogPrimitive.Title>
             <DialogPrimitive.Description className="text-sm text-muted-foreground">
-              <Localize i18n_default_text="A space that feels like you." />
+              <Localize i18n_default_text="Choose a section or sign in to your account." />
             </DialogPrimitive.Description>
           </div>
           <div className="space-y-3">
-            <p className="text-sm font-semibold text-foreground">Trading modes</p>
-            <nav className="grid gap-2" aria-label="Trading modes">
-              {[
-                { label: 'Dashboard (Digits)', href: '/digits' },
-                { label: 'Accumulator', href: '/accumulator' },
-                { label: 'Charts (Rise/Fall)', href: '/charts' },
-              ].map(({ label, href }) => (
+            <nav className="grid gap-2" aria-label="Main navigation">
+              {navItems.map(({ label, href, icon: Icon }) => (
                 <Link
-                  key={href}
+                  key={label}
                   href={href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-lg border border-border px-3 py-2.5 text-sm font-medium hover:bg-muted/50"
+                  className="flex items-center gap-3 rounded-lg border border-border px-3 py-2.5 text-sm font-medium hover:bg-muted/50"
                 >
+                  <Icon aria-hidden="true" className="h-4 w-4" />
                   {label}
                 </Link>
               ))}
             </nav>
-          </div>
-          <AppearancePicker />
-          <div className="space-y-3">
-            <p className="text-sm font-semibold text-foreground">
-              <Localize i18n_default_text="Language" />
-            </p>
-            <LanguageSwitcher className="w-full h-11 font-semibold" />
           </div>
         </div>
         <div className="mt-auto px-6 pb-8 pt-4 flex flex-col gap-3 border-t border-border">
@@ -477,6 +419,7 @@ export function Header({
               onLogout();
             }}
             onSignUp={onSignUp}
+            authPageHref={authPageHref}
           />
         </div>
       </DialogPrimitive.Content>

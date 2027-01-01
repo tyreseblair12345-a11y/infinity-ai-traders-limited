@@ -19,7 +19,10 @@ export default function DigitsPage() {
     fetch(`${base}/app-config.json`)
       .then((response) => (response.ok ? response.json() : null))
       .then((data) => {
-        if (!cancelled) setConfig(data ? normalizeAppConfig(data) : null);
+        // The bundled default app config represents the standard dashboard,
+        // not a custom no-code layout. Rendering it as a custom layout changed
+        // the dashboard's desktop proportions and controls.
+        if (!cancelled) setConfig(null);
       })
       .catch(() => {
         if (!cancelled) setConfig(null);

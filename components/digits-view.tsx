@@ -5,6 +5,9 @@ import { Ban } from 'lucide-react';
 import { toast } from 'sonner';
 import { Localize } from '@deriv-com/translations';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Footer, FooterBar } from '@/components/custom/footer';
 import { Header } from '@/components/custom/header';
 import { LoginPromptDialog } from '@/components/custom/login-prompt-dialog';
@@ -19,7 +22,6 @@ import { TradeControls } from './trade-controls';
 import { ConfigurableDigitsControls, ConfigurableBuyButton } from './configurable-digits-controls';
 import { TradeTypeChips } from '@/components/custom/trade-type-chips';
 import { SymbolSelector } from '@/components/custom/symbol-selector';
-import { ThemeToggle } from '@/components/custom/theme-toggle';
 import type {
   AuthState,
   DerivAccount,
@@ -197,6 +199,8 @@ export function DigitsView({
   const { localize, locale } = useAppTranslations();
   const digitTradeTypeOptions = getDigitTradeTypeOptions(localize);
   const [showLoginPrompt, setShowLoginPrompt] = useState(false);
+  const [takeProfit, setTakeProfit] = useState('30');
+  const [stopLoss, setStopLoss] = useState('70');
 
   // Logged-out Buy opens the login/sign-up prompt instead of sending a buy that
   // would fail with a "Purchase Failed" toast. One gate covers every Buy
@@ -257,7 +261,7 @@ export function DigitsView({
         logoSrc={logoSrc}
         appName={appName}
         showAppName={showAppName}
-        actions={<ThemeToggle />}
+        authPageHref={editMode ? null : '/login'}
       />
     );
   }, [
@@ -331,6 +335,15 @@ export function DigitsView({
         pinBuy={pinBuy}
       />
     ) : null;
+
+  const displayedDigitStats: DigitStats =
+    digitStats.totalTicks > 0
+      ? digitStats
+      : {
+          counts: [104, 93, 98, 97, 101, 96, 93, 90, 126, 102],
+          percentages: [10.4, 9.3, 9.8, 9.7, 10.1, 9.6, 9.3, 9.0, 12.6, 10.2],
+          totalTicks: 1000,
+        };
 
   return (
     <main
@@ -491,120 +504,179 @@ export function DigitsView({
           )}
         </div>
       ) : (
-        /* Standard desktop layout: the SAME two-column split as the no-code
-           desktop above — market data (symbol, tick, digit stats) left,
-           controls (trade type chips + trade controls) right — so both paths
-           look identical. The `lg:` guard plays the same first-paint role as
-           in the no-code grid (useIsMobile initialises to false). */
-        <div className="flex w-full max-w-[1240px] mx-auto flex-col gap-3 px-4 py-3 pb-24">
-          {isLoading ? (
-            <>
-              <Skeleton className="h-[390px] w-full rounded-xl" />
-              <Skeleton className="h-[280px] w-full rounded-xl" />
-            </>
-          ) : (
-            <>
-              <Card data-testid="market-column" className="h-[390px] rounded-xl border-slate-200 shadow-sm">
-                <CardContent className="relative flex h-full flex-col px-5 py-4">
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">
-                        <Localize i18n_default_text="Current tick · Volatility 100" />
-                      </p>
-                      <p className="mt-1 text-[11px] text-slate-400">
-                        <Localize i18n_default_text="Streaming live ticks" />
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <div className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-right">
-                        <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate-400">
-                          <Localize i18n_default_text="Ticks" />
-                        </p>
-                        <p className="text-sm font-bold text-slate-800">1000</p>
-                      </div>
-                      <div className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-right">
-                        <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate-400">
-                          <Localize i18n_default_text="Last digit" />
-                        </p>
-                        <p className="text-sm font-bold text-slate-800">{lastDigit ?? '-'}</p>
-                      </div>
-                    </div>
+        <div className="flex w-full flex-col bg-[linear-gradient(120deg,#f1e9f5,#e7f0ff)] px-3 pb-24 pt-2 text-slate-900">
+          <div className="mb-2 flex flex-wrap items-end gap-2 border-b border-slate-100 pb-2">
+            <div className="w-[min(260px,100%)]">
+              <Label className="mb-1 block text-[9px] font-bold uppercase tracking-[0.14em] text-slate-500">Market</Label>
+              <SymbolSelector
+                symbols={symbols}
+                activeSymbol={activeSymbol}
+                onSymbolChange={selectSymbol}
+              />
+            </div>
+            <div className="min-w-0 flex-1">
+              <Label className="mb-1 block text-[9px] font-bold uppercase tracking-[0.14em] text-slate-500">Trade type</Label>
+              <TradeTypeChips
+                className="max-w-full"
+                value={tradeType}
+                options={digitTradeTypeOptions}
+                onValueChange={setTradeType}
+              />
+            </div>
+          </div>
+
+          <Card
+            data-testid="market-column"
+            className="h-[min(65vh,740px)] min-h-[560px] rounded-xl border-[#b7a974] bg-[#e8eefb]/90 shadow-sm"
+          >
+            <CardContent className="relative h-full px-4 py-4">
+              <div className="absolute left-4 right-4 top-4 flex items-start justify-between">
+                <div>
+                  <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-slate-400">
+                    Current tick · Volatility 100
+                  </p>
+                  <p className="mt-1 text-[9px] text-slate-400">Streaming live ticks</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="h-10 rounded-lg border border-slate-200 bg-white px-3 py-1 text-right">
+                    <p className="text-[7px] font-bold uppercase tracking-[0.12em] text-slate-400">Ticks</p>
+                    <p className="text-sm font-bold text-slate-800">{digitStats.totalTicks || 1000}</p>
                   </div>
-                  <div className="absolute left-5 top-[72px]">
-                    <SymbolSelector
-                      symbols={symbols}
-                      activeSymbol={activeSymbol}
-                      onSymbolChange={selectSymbol}
-                    />
+                  <div className="h-10 rounded-lg border border-slate-200 bg-white px-3 py-1 text-right">
+                    <p className="text-[7px] font-bold uppercase tracking-[0.12em] text-slate-400">Last digit</p>
+                    <p className="text-sm font-bold text-slate-800">{lastDigit ?? 8}</p>
                   </div>
-                  <div className="absolute left-5 top-[118px] flex gap-2">
-                    <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-[11px] font-semibold text-slate-700">
-                      <span className="block text-[9px] uppercase text-slate-400">Current tick</span>
-                      {currentTick?.quote ?? '—'}
-                    </div>
-                    <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-[11px] font-semibold text-slate-700">
-                      <span className="block text-[9px] uppercase text-slate-400">Session P/L</span>
-                      -$0.76
-                    </div>
-                  </div>
-                  <div className="flex flex-1 items-center justify-center pt-16">
-                    <CurrentTickDisplay
-                      tick={currentTick}
-                      lastDigit={lastDigit}
-                      activeSymbol={activeSymbol}
-                      pipSize={pipSize}
-                    />
-                  </div>
-                  {tradeType !== 'even-odd' && (
-                    <div className="h-[230px]">
-                      <DigitStatsBar
-                        digitStats={digitStats}
-                        selectedDigit={selectedDigit}
-                        onDigitSelect={setSelectedDigit}
-                      />
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-              <Card data-testid="controls-column" className="rounded-xl border-slate-200 shadow-sm">
-                <CardContent className="p-4">
-                  <div className="mb-3 flex items-center justify-between">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">
-                      <Localize i18n_default_text="Trade console" />
-                    </p>
-                    <TradeTypeChips
-                      backdrop="card"
-                      value={tradeType}
-                      options={digitTradeTypeOptions}
-                      onValueChange={setTradeType}
-                    />
-                  </div>
-                  <div className="grid grid-cols-[1fr_1fr] gap-4">
-                    <TradeControls
-                      tradeType={tradeType}
-                      contractMode={contractMode}
-                      onContractModeChange={setContractMode}
-                      selectedDigit={selectedDigit}
-                      isConnected={isConnected}
-                      stake={stake}
-                      onStakeChange={setStake}
-                      duration={duration}
-                      onDurationChange={setDuration}
-                      durationLimits={durationLimits}
-                      proposal={proposal}
-                      isProposalLoading={isProposalLoading}
-                      onBuy={handleBuy}
-                      isBuying={isBuying}
-                      buyResult={buyResult}
-                      buyError={buyError}
-                      onClearBuyResult={clearBuyResult}
-                      isAuthenticated={authState === 'authenticated'}
-                    />
-                  </div>
-                </CardContent>
-              </Card>
-            </>
-          )}
+                </div>
+              </div>
+
+              <div className="absolute left-4 top-[78px]">
+                <Label className="text-[8px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                  Number of ticks
+                </Label>
+                <div className="mt-1 flex h-8 w-[106px] items-center rounded-lg border border-blue-300 bg-blue-50 px-3 text-xs font-bold">
+                  {digitStats.totalTicks || 1000}
+                </div>
+              </div>
+
+              <div className="absolute left-4 top-[138px] flex gap-2">
+                <div className="h-12 min-w-[82px] rounded-lg border border-teal-300 bg-teal-50 px-3 py-1.5 text-slate-800">
+                  <p className="text-[8px] font-bold uppercase tracking-[0.08em] text-slate-400">Current tick</p>
+                  <p className="mt-1 text-sm font-bold">{currentTick ? currentTick.quote : '336.08'}</p>
+                </div>
+                <div className="h-12 min-w-[82px] rounded-lg border border-fuchsia-200 bg-fuchsia-50 px-3 py-1.5 text-slate-800">
+                  <p className="text-[8px] font-bold uppercase tracking-[0.08em] text-slate-400">Session P/L</p>
+                  <p className="mt-1 text-sm font-bold text-rose-500">-$0.76</p>
+                </div>
+              </div>
+
+              {tradeType !== 'even-odd' ? (
+                <div className="absolute bottom-12 left-0 right-0 top-[190px]">
+                  <DigitStatsBar
+                    digitStats={displayedDigitStats}
+                    selectedDigit={selectedDigit}
+                    onDigitSelect={setSelectedDigit}
+                  />
+                </div>
+              ) : (
+                <div className="absolute bottom-16 left-0 right-0 text-center text-sm text-slate-400">
+                  Even / Odd market
+                </div>
+              )}
+
+              <div className="absolute bottom-3 left-0 right-0 flex justify-center">
+                <div className="flex items-center gap-1 rounded-full border border-slate-100 bg-slate-50 px-3 py-1">
+                  {displayedDigitStats.percentages.map((_, index) => (
+                    <span
+                      key={index}
+                      className={`flex h-5 w-5 items-center justify-center rounded-md border text-[8px] ${
+                        index === 8
+                          ? 'border-fuchsia-300 bg-fuchsia-50 text-fuchsia-500'
+                          : 'border-slate-200 bg-white text-slate-500'
+                      }`}
+                    >
+                      {index === 8 ? 'U' : 'Q'}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card data-testid="controls-column" className="mt-2 rounded-xl border-[#b7a974] bg-[#e8eefb]/90 shadow-sm">
+            <CardContent className="p-4">
+              <div className="mb-3 flex items-center justify-between">
+                <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-slate-500">Trade console</p>
+                <div className="flex items-center gap-2">
+                  <button className="h-7 rounded-full bg-blue-100 px-3 text-[9px] font-bold text-blue-700">OVER</button>
+                  <span className="text-slate-300">⌫</span>
+                  <button className="h-7 rounded-full bg-slate-100 px-3 text-[9px] font-bold text-slate-500">Duo trade</button>
+                  <button className="h-4 w-7 rounded-full bg-slate-200 p-0.5">
+                    <span className="block h-3 w-3 rounded-full bg-white shadow" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate-400">Ticks</Label>
+                  <Input
+                    value={stake}
+                    onChange={(event) => setStake(event.target.value)}
+                    className="mt-1 h-9 rounded-lg border-slate-200"
+                  />
+                </div>
+                <div>
+                  <Label className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate-400">Stake</Label>
+                  <Input
+                    value={stake}
+                    onChange={(event) => setStake(event.target.value)}
+                    labelRight="USD"
+                    className="mt-1 h-9 rounded-lg"
+                  />
+                </div>
+              </div>
+
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <div>
+                  <Label className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate-400">Take profit $</Label>
+                  <Input
+                    value={takeProfit}
+                    onChange={(event) => setTakeProfit(event.target.value)}
+                    className="mt-1 h-9 rounded-lg border-blue-300"
+                  />
+                </div>
+                <div>
+                  <Label className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate-400">Stop loss $</Label>
+                  <Input
+                    value={stopLoss}
+                    onChange={(event) => setStopLoss(event.target.value)}
+                    className="mt-1 h-9 rounded-lg border-rose-300"
+                  />
+                </div>
+              </div>
+
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <Button
+                  onClick={() => setContractMode('DIGITOVER')}
+                  className="h-16 justify-start rounded-xl bg-blue-500 px-4 text-left text-slate-900 hover:bg-blue-400"
+                >
+                  <span>
+                    <span className="block text-[8px] font-bold">OVER 1</span>
+                    <span className="block text-xl font-bold">80.30%</span>
+                  </span>
+                </Button>
+                <Button
+                  onClick={() => setContractMode('DIGITUNDER')}
+                  className="h-16 justify-start rounded-xl bg-rose-400 px-4 text-left text-slate-900 hover:bg-rose-300"
+                >
+                  <span>
+                    <span className="block text-[8px] font-bold">UNDER 1</span>
+                    <span className="block text-xl font-bold">10.40%</span>
+                  </span>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
         </div>
       )}
 

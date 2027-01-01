@@ -11,7 +11,6 @@ import { ChartModeSwitch } from '@/components/custom/chart-mode-switch';
 import { LoginPromptDialog } from '@/components/custom/login-prompt-dialog';
 import { PinnedBuyBar } from '@/components/custom/pinned-buy-bar';
 import { SymbolSelector } from '@/components/custom/symbol-selector';
-import { ThemeToggle } from '@/components/custom/theme-toggle';
 import { useAppTranslations } from '@/components/custom/i18n-provider';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useIsMobile } from '@/hooks/use-is-mobile';
@@ -307,7 +306,7 @@ export function AccumulatorView({
         logoSrc={logoSrc}
         appName={appName}
         showAppName={showAppName}
-        actions={<ThemeToggle />}
+        authPageHref={editMode ? null : '/login'}
       />
     );
   }, [

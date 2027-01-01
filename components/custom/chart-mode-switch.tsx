@@ -16,7 +16,7 @@ export function ChartModeSwitch({ activeMode }: { activeMode: 'accumulator' | 'c
         aria-label="Chart mode"
         className="inline-flex shrink-0 items-center rounded-full border border-border bg-muted/70 p-1"
       >
-        <ModeLink href="/accumulator" active={activeMode === 'accumulator'}>
+        <ModeLink href="/charts?mode=accumulator" active={activeMode === 'accumulator'}>
           <Localize i18n_default_text="Accumulator" />
         </ModeLink>
         <ModeLink href="/charts" active={activeMode === 'chart'}>
